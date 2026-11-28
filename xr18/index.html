@@ -532,7 +532,7 @@
       <!-- Mi Equipo Propio (Felipe) -->
       <div class="space-y-2">
         <div class="px-1 text-xs font-black uppercase text-emerald-400 flex items-center gap-1.5">
-          <span>⭐</span> Mi Equipo Propio (Felipe — 5 Equipos)
+          <span>⭐</span> Mi Equipo Propio (Felipe — 6 Equipos)
         </div>
         <div id="kit-mine-list" class="space-y-2">
           <!-- Rendered by JS -->
@@ -650,21 +650,33 @@
         </div>
       </div>
 
-      <!-- Regla de Conexión Ultraligera (Ampli Microfoneado = CAB SIM OFF) -->
+      <!-- Regla de Conexión Ultraligera (Ampli Microfoneado = CAB SIM OFF + Zoom 4 / AUM) -->
       <div class="theme-card rounded-3xl p-4 space-y-2.5 border-l-4 border-l-amber-500">
         <div class="text-[10px] font-mono font-bold text-amber-500 uppercase">⚡ TU CONEXIÓN ULTRALIGERA EN ESCENARIO</div>
-        <h3 class="text-sm font-black">Ampli Fender 100 Microfoneado ➔ ¡DESACTIVA EL GABINETE!</h3>
+        <h3 class="text-sm font-black">Ampli Fender 100 Microfoneado + Zoom 4 (Salida A y B en AUM)</h3>
 
         <div class="theme-pill rounded-2xl p-3 space-y-1.5 text-xs">
-          <div class="font-black text-amber-400">🎸 1. Tu Guitarra (Felipe):</div>
+          <div class="font-black text-amber-400">🎸 1. Tu Guitarra (Felipe: iPhone + AUM + Interfaz Zoom 4):</div>
           <div class="text-[11px] leading-relaxed">
-            <strong>Ruta:</strong> Guitarra (Inalámbrico TX) ➔ Receptor RX en Entrada Interfaz ➔ iPhone ➔ Salida Interfaz (Cable 1/4") ➔ <strong>Combo Fender 100 (Microfoneado)</strong>.
+            <strong>Ruta:</strong> Guitarra (Inalámbrico TX) ➔ Receptor RX en Entrada Zoom ➔ iPhone (<strong>AUM</strong>) ➔ Salida Zoom (Cable 1/4") ➔ <strong>Combo Fender 100 (Microfoneado)</strong>.
           </div>
           <div class="p-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] font-bold text-rose-400">
-            ❌ EN TU IPHONE: APAGA EL GABINETE (CAB SIM / IR = OFF).
+            ❌ HACIA EL FENDER 100: APAGA EL GABINETE (CAB SIM / IR = OFF).
           </div>
           <div class="text-[11px] theme-muted">
             Como el Fender 100 estará microfoneado, su bocina física de 12" ya es el gabinete real. Conéctate de preferencia atrás en <strong>PWR IN / FX RETURN</strong>; si entras por el <strong>INPUT frontal</strong>, ponlo en canal <strong>Clean</strong> plano (Bass 5, Mid 6, Treble 5, Reverb 0).
+          </div>
+        </div>
+
+        <!-- Mapeo Exacto de Salida A y Salida B en Interfaz Zoom 4 + AUM -->
+        <div class="theme-pill rounded-2xl p-3 space-y-1.5 text-xs border-l-4 border-l-emerald-500">
+          <div class="font-black text-emerald-400">🎛️ Cómo elegir Salida A vs Salida B en tu Zoom 4 desde AUM:</div>
+          <div class="text-[11px] leading-relaxed space-y-1">
+            <div>1️⃣ <strong>En la Interfaz Zoom (AMS-44 / U-44):</strong> Pon el switch lateral en modo <strong><code>MUSIC</code></strong> (¡no en Streaming!) y pon <strong><code>DIRECT MONITOR = OFF</code></strong>.</div>
+            <div>2️⃣ <strong>En AUM (iPhone):</strong> Toca el círculo de salida hasta abajo del canal ➔ <strong><code>Hardware Output</code></strong>:</div>
+            <div class="pl-2 font-mono text-[10px] text-amber-400">• <strong>Out 1-2</strong> = <strong>Salida A (Output A / Main TRS)</strong></div>
+            <div class="pl-2 font-mono text-[10px] text-emerald-400">• <strong>Out 3-4</strong> (o Out 3 / Out 4) = <strong>Salida B (Output B)</strong></div>
+            <div>3️⃣ <strong>🔥 Truco Doble Salida en AUM:</strong> Puedes mandar el Canal 1 <strong>SIN Gabinete</strong> a <strong><code>Out 1-2 (Salida A)</code></strong> hacia el ampli Fender 100, y por un <em>Bus Send</em> mandar a un 2° canal <strong>CON Gabinete V30</strong> hacia <strong><code>Out 3-4 (Salida B)</code></strong> para tus In-Ears o línea a consola.</div>
           </div>
         </div>
 
@@ -1405,7 +1417,7 @@
     // 6. GUITARS & KIT DATA (SIN VOX AV60 + GABINETE DE FER SEPARADO)
     // -----------------------------------------------------------------------
     const STORAGE_KEY_GUITARS = 'militia_phil_guitars_v3';
-    const STORAGE_KEY_KIT = 'militia_phil_kit_v3';
+    const STORAGE_KEY_KIT = 'militia_phil_kit_v4';
 
     const DEFAULT_GUITARS = [
       {
@@ -1511,15 +1523,26 @@
         notes: 'Tus dos subwoofers de 18" en cadena para el golpe de pecho de batería y bajo.'
       },
       {
+        id: 'k-zoom4',
+        owner: 'mine',
+        icon: '📱',
+        category: 'Interfaz iPhone & AUM • Mía (Felipe)',
+        name: 'Interfaz Zoom 4 Canales (AMS-44 / U-44) + App AUM',
+        model: '4 Entradas / 4 Salidas USB (Switch en modo MUSIC)',
+        routing: 'En AUM: Out 1-2 = Salida A • Out 3-4 = Salida B',
+        dateInfo: 'Rig Portátil iOS',
+        notes: 'Pon el switch físico en modo MUSIC y Direct Monitor en OFF. En AUM selecciona Hardware Output Out 1-2 para Salida A y Out 3-4 para Salida B independiente.'
+      },
+      {
         id: 'k-nam',
         owner: 'mine',
         icon: '⚡',
         category: 'Modelado Guitarra • Mío (Felipe)',
-        name: 'Sistema Neural Amp Modeler (NAM)',
+        name: 'Sistema Neural Amp Modeler (NAM) / iOS Rig',
         model: 'Perfiles Mesa Boogie / Marshall + Gabinete V30',
-        routing: 'Entrada CH 04 (Paneo L 65%)',
+        routing: 'Entrada CH 04 XR18 (Cab ON) o Ampli Escenario (Cab OFF)',
         dateInfo: 'LPF 6.8 kHz',
-        notes: 'Tu sonido principal de guitarra para Metallica, Iron Maiden y Rock Clásico.'
+        notes: 'Con Gabinete ACTIVADO hacia consola/FRFR (Out 3-4 Salida B), o Gabinete DESACTIVADO hacia amplificador de guitarra en escenario (Out 1-2 Salida A).'
       },
       {
         id: 'k-fer-gabinete',
@@ -1930,7 +1953,7 @@
     const GIG_CHECKLIST_ITEMS = [
       { id: 'c1', icon: '🎸', title: 'Guitarra Eléctrica Titular + Tahalí y Plumillas', sub: 'Cuerdas al 100% y afinada' },
       { id: 'c2', icon: '📱', title: 'iPhone + Cargador / Powerbank al 100%', sub: 'Con Gabinete DESACTIVADO (Cab Sim OFF) para entrar al Fender 100' },
-      { id: 'c3', icon: '🎛️', title: 'Interfaz de Audio + Adaptador a iPhone', sub: 'Receptor inalámbrico en entrada; cable plug en salida' },
+      { id: 'c3', icon: '🎛️', title: 'Interfaz Zoom 4 + Adaptador a iPhone (Modo MUSIC)', sub: 'En AUM: Out 1-2 = Salida A | Out 3-4 = Salida B (Direct Monitor OFF)' },
       { id: 'c4', icon: '📡', title: 'Sistema Inalámbrico de Guitarra (TX y RX)', sub: 'Cargados al 100% para moverte libre en el escenario' },
       { id: 'c5', icon: '🔌', title: 'Cable Plug 1/4" de Instrumento', sub: 'De la salida de tu interfaz al FX Return / Input Clean del Fender 100' },
       { id: 'c6', icon: '🎤', title: '1 Micrófono de Voz Alámbrico + Cable XLR (Por si acaso)', sub: 'Respaldo por si falla alguno de los 4 inalámbricos del lugar' }

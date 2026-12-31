@@ -88,37 +88,33 @@ document.querySelectorAll('.members-grid, .band-editorial-grid, .repertoire-viny
   });
 });
 
-/* --- Contact form: mailto fallback --- */
-const contactForm = document.getElementById('contactForm');
-if (contactForm) {
-  contactForm.addEventListener('submit', e => {
-    e.preventDefault();
+/* --- On-demand YouTube Video Facades (sin carga automática de iframes ni audio) --- */
+const videosGrid = document.getElementById('videosGrid');
+const toggleVideosBtn = document.getElementById('toggleVideosBtn');
 
-    const name = (document.getElementById('name')?.value || '').trim();
-    const email = (document.getElementById('email')?.value || '').trim();
-    const phone = (document.getElementById('phone')?.value || '').trim();
-    const subject = (document.getElementById('subject')?.value || '');
-    const message = (document.getElementById('message')?.value || '').trim();
+document.querySelectorAll('.yt-facade').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const src = btn.getAttribute('data-embed');
+    if (!src) return;
+    const iframe = document.createElement('iframe');
+    iframe.width = '100%';
+    iframe.height = '100%';
+    iframe.src = src;
+    iframe.title = btn.getAttribute('aria-label') || 'Militia Inc. en vivo';
+    iframe.frameBorder = '0';
+    iframe.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.loading = 'lazy';
+    btn.replaceWith(iframe);
+  });
+});
 
-    if (!name || !email || !message) {
-      alert('Por favor completa los campos obligatorios: Nombre, Correo y Mensaje.');
-      return;
-    }
-
-    const body = [
-      `Nombre: ${name}`,
-      `Teléfono: ${phone || 'No proporcionado'}`,
-      `Tipo de evento: ${subject || 'No especificado'}`,
-      '',
-      'Mensaje:',
-      message
-    ].join('\n');
-
-    const mailto = `mailto:felifade@gmail.com`
-      + `?subject=${encodeURIComponent(`Contacto Militia Inc. — ${name}`)}`
-      + `&body=${encodeURIComponent(body)}`;
-
-    window.location.href = mailto;
+if (videosGrid && toggleVideosBtn) {
+  const extraCount = videosGrid.querySelectorAll('.video-extra').length;
+  toggleVideosBtn.addEventListener('click', () => {
+    const expanded = videosGrid.classList.toggle('show-all');
+    toggleVideosBtn.setAttribute('aria-expanded', String(expanded));
+    toggleVideosBtn.textContent = expanded ? 'Mostrar menos videos' : `Ver más videos (${extraCount})`;
   });
 }
 
@@ -163,8 +159,57 @@ eventsTabs.forEach(tab => {
 const GOOGLE_CALENDAR_API_KEY = 'AIzaSyB87y9zVnuzmNjLucm2THTWJlZN027fG1A'; // TODO: Agrega tu API Key aquí
 const CALENDAR_ID = '0lncu26mmc32cf8rtoagmtmg4v3aokqh@import.calendar.google.com';
 
+// Calendar display only: preserve the source event data.
+function publicEventTitle(summary) {
+  const raw = String(summary || '').trim();
+  const cleaned = raw.replace(/^(?:tocada(?: de militia(?: inc\.?)?)?|tocar en|tocamos en)\s+/i, '').trim();
+  return cleaned ? cleaned.charAt(0).toLocaleUpperCase('es-MX') + cleaned.slice(1) : 'Presentación de Militia Inc.';
+}
+function eventDate(start) {
+  const allDay = /^\d{4}-\d{2}-\d{2}$/.test(start || '');
+  return new Date(allDay ? `${start}T12:00:00-06:00` : start);
+}
+function eventTime(start) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(start || '')) return 'Horario por confirmar';
+  const d = eventDate(start);
+  return Number.isNaN(d.getTime()) ? 'Horario por confirmar' :
+    d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Mexico_City' }) + ' hrs';
+}
+function eventLocation(ev) {
+  const loc = String(ev.location || '').trim();
+  if (!loc || /^rox$/i.test(loc) && /^rocks$/i.test(publicEventTitle(ev.summary))) return 'Sede por confirmar';
+  return loc;
+}
+function escapeEventText(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+// Update compact hero card with the exact next live event from Google Calendar
+function updateHeroNextShow(events) {
+  const titleEl = document.getElementById('heroNextTitle');
+  const metaEl = document.getElementById('heroNextMeta');
+  if (!titleEl || !metaEl) return;
+
+  if (!events || events.length === 0) {
+    titleEl.textContent = 'Próximas fechas por confirmar';
+    metaEl.textContent = 'Consulta la agenda oficial';
+    return;
+  }
+
+  const ev = events[0];
+  const d = eventDate(ev.start);
+  const dateFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', timeZone: 'America/Mexico_City' }).format(d);
+  const timeFmt = eventTime(ev.start);
+  const title = publicEventTitle(ev.summary);
+  const loc = ` · ${eventLocation(ev)}`;
+
+  titleEl.textContent = `${dateFmt} · ${title}`;
+  metaEl.textContent = `${timeFmt}${loc}`;
+}
+
 // Render event cards
 function renderEventCards(events) {
+  updateHeroNextShow(events);
   const container = document.getElementById('events-container');
   const loading = document.getElementById('events-loading');
   const empty = document.getElementById('events-empty');
@@ -176,16 +221,16 @@ function renderEventCards(events) {
     return;
   }
 
-  const formatterMes = new Intl.DateTimeFormat('es-MX', { month: 'short' });
+  const formatterMes = new Intl.DateTimeFormat('es-MX', { month: 'short', timeZone: 'America/Mexico_City' });
 
   const cardsHtml = events.map(ev => {
-    const d = new Date(ev.start);
-    const day = d.getDate();
+    const d = eventDate(ev.start);
+    const day = new Intl.DateTimeFormat('es-MX', { day: 'numeric', timeZone: 'America/Mexico_City' }).format(d);
     const month = formatterMes.format(d);
 
-    const time = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-    const title = ev.summary || 'Evento Militia Inc.';
-    const location = ev.location || 'Pachuca, Hidalgo';
+    const time = eventTime(ev.start);
+    const title = publicEventTitle(ev.summary);
+    const location = eventLocation(ev);
 
     return `
       <div class="event-card">
@@ -194,15 +239,15 @@ function renderEventCards(events) {
           <span class="event-date-month">${month}</span>
         </div>
         <div class="event-info">
-          <h3 class="event-title">${title}</h3>
+          <h3 class="event-title">${escapeEventText(title)}</h3>
           <div class="event-meta">
             <div class="event-meta-item">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm4.24 16L11 13V7h1.5v5.25l4.5 2.67-.76 1.08z"/></svg>
-              <span>${time} hrs</span>
+              <span>${escapeEventText(time)}</span>
             </div>
             <div class="event-meta-item">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-              <span>${location}</span>
+              <span>${escapeEventText(location)}</span>
             </div>
           </div>
         </div>
@@ -218,27 +263,9 @@ function renderEventCards(events) {
 
 // Fetch from API or load Mocks
 async function fetchEvents() {
-  // If no API Key is set, show mock data so the UI can be previewed!
+  // Never advertise fictional concerts if the live calendar is unavailable.
   if (!GOOGLE_CALENDAR_API_KEY) {
-    setTimeout(() => {
-      renderEventCards([
-        {
-          summary: "Militia Inc. en Festival Rock Local",
-          start: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7).toISOString(),
-          location: "Auditorio Gota de Plata, Pachuca"
-        },
-        {
-          summary: "Tarde de Covers: Rock en Español",
-          start: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 21).toISOString(),
-          location: "Bar Revolución, Centro Histórico"
-        },
-        {
-          summary: "Evento Privado - Tributo Clásico",
-          start: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 45).toISOString(),
-          location: "Pachuca, Hidalgo"
-        }
-      ]);
-    }, 700);
+    renderEventCards([]);
     return;
   }
 
@@ -262,6 +289,7 @@ async function fetchEvents() {
     }
   } catch (err) {
     console.error("Error fetching calendar:", err);
+    updateHeroNextShow([]);
     document.getElementById('events-loading').style.display = 'none';
     document.getElementById('events-empty').style.display = 'block';
     document.getElementById('events-empty').innerText = 'Ocurrió un error al cargar los eventos.';

@@ -4,29 +4,21 @@
   <meta charset="utf-8">
   <title>Militia Inc. | Cargando...</title>
   <script type="text/javascript">
-    // Enrutador para Single Page App en GitHub Pages
-    // Evita el error 404 al usar rutas limpias como /inmortal/la-curandera-junio-2026
+    // Enrutador para rutas limpias en GitHub Pages
+    // Las rutas antiguas de votación (/inmortal y /canciones-inmortales) dirigen a sus avisos informativos
     var path = window.location.pathname;
     var search = window.location.search;
     var hash = window.location.hash;
 
-    // Verificar si el path es de la sección 'inmortal'
-    if (path.indexOf('/inmortal/') === 0) {
-      // Extrae la parte posterior a /inmortal/ (el slug del evento)
-      var slug = path.substring('/inmortal/'.length);
-      // Redirige a /inmortal/index.html pasando el slug en la consulta '?p='
+    // Rutas antiguas de /inmortal -> aviso informativo sin votación activa
+    if (path.indexOf('/inmortal/') === 0 || path === '/inmortal') {
       window.location.replace(
-        window.location.protocol + '//' + window.location.host + '/inmortal/index.html?p=' + encodeURIComponent(slug) + search + hash
-      );
-    } else if (path === '/inmortal') {
-      // Si entra a /inmortal directamente, carga la página base
-      window.location.replace(
-        window.location.protocol + '//' + window.location.host + '/inmortal/index.html' + search + hash
+        window.location.protocol + '//' + window.location.host + '/inmortal/index.html'
       );
     } else if (path.indexOf('/canciones-inmortales') === 0 && path !== '/canciones-inmortales/index.html' && path !== '/canciones-inmortales/') {
-      // Redirige al historial si entran por rutas alternas
+      // Rutas alternas del archivo cerrado -> aviso informativo
       window.location.replace(
-        window.location.protocol + '//' + window.location.host + '/canciones-inmortales/index.html' + search + hash
+        window.location.protocol + '//' + window.location.host + '/canciones-inmortales/index.html'
       );
     } else if (path.indexOf('/admin') === 0 && path !== '/admin/index.html' && path !== '/admin/') {
       // Redirige al admin si entran por rutas alternas
